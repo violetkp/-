@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- SKLADUSHKI Logo Colors -->
+    <Color x:Key="SkladushkiPurple">#9C27B0</Color>
+    <Color x:Key="SkladushkiPurpleDark">#673AB7</Color>
+    <Color x:Key="SkladushkiPurpleLight">#E1BEE7</Color>
+    
+    <SolidColorBrush x:Key="SkladushkiPurpleBrush" Color="{StaticResource SkladushkiPurple}"/>
+    <SolidColorBrush x:Key="SkladushkiPurpleDarkBrush" Color="{StaticResource SkladushkiPurpleDark}"/>
+    
+    <LinearGradientBrush x:Key="SkladushkiGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#9C27B0" Offset="0"/>
+        <GradientStop Color="#673AB7" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Logo as DrawingImage -->
+    <DrawingImage x:Key="SkladushkiLogo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Purple circle background -->
+                <GeometryDrawing Brush="{StaticResource SkladushkiGradient}">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="128,128" RadiusX="120" RadiusY="120"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- SU Text -->
+                <GlyphRunDrawing ForegroundBrush="White">
+                    <GlyphRunDrawing.GlyphRun>
+                        <GlyphRun CaretStops="{x:Null}" ClusterMap="{x:Null}" IsSideways="False"
+                                  GlyphOffsets="{x:Null}" GlyphIndices="54 56"
+                                  AdvanceWidths="55 55" FontRenderingEmSize="95"/>
+                    </GlyphRunDrawing.GlyphRun>
+                </GlyphRunDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    
+</ResourceDictionary>

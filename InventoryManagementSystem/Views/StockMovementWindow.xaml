@@ -1,0 +1,100 @@
+<Window x:Class="InventoryManagementSystem.Views.StockMovementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:core="clr-namespace:InventoryManagementSystem.Core"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        Title="Приход / Расход товаров" Height="600" Width="900" WindowStartupLocation="CenterOwner">
+    
+    <Window.Resources>
+        <core:MovementTypeToRussianConverter x:Key="MovementTypeConverter"/>
+    </Window.Resources>
+    
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="📦 Движение товаров" Style="{StaticResource MaterialDesignHeadline5TextBlock}" Margin="0,0,0,16"/>
+
+        <!-- Controls -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
+            <ComboBox x:Name="ProductComboBox" Width="200" 
+                      materialDesign:HintAssist.Hint="Товар"
+                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                      DisplayMemberPath="Name" Margin="0,0,8,0"/>
+            
+            <TextBox x:Name="QuantityTextBox" Width="100" 
+                     materialDesign:HintAssist.Hint="Кол-во"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     Margin="0,0,8,0"/>
+
+            <TextBox x:Name="ReasonTextBox" Width="200" 
+                     materialDesign:HintAssist.Hint="Причина (опц.)"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     Margin="0,0,8,0"/>
+
+            <Button Content="📥 ПРИХОД" Style="{StaticResource MaterialDesignRaisedButton}" 
+                    Background="Green" Click="Income_Click" Margin="0,0,8,0"/>
+            <Button Content="📤 РАСХОД" Style="{StaticResource MaterialDesignRaisedButton}" 
+                    Background="OrangeRed" Click="Expense_Click"/>
+        </StackPanel>
+
+        <!-- History -->
+        <materialDesign:Card Grid.Row="2" Padding="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="8,8,8,16">
+                    <TextBlock Text="История операций" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" VerticalAlignment="Center"/>
+                    <DatePicker x:Name="FromDatePicker" materialDesign:HintAssist.Hint="С" Width="130" Margin="16,0,8,0"/>
+                    <DatePicker x:Name="ToDatePicker" materialDesign:HintAssist.Hint="По" Width="130" Margin="0,0,8,0"/>
+                    <Button Content="ФИЛЬТР" Style="{StaticResource MaterialDesignOutlinedButton}" Click="Filter_Click"/>
+                </StackPanel>
+
+                <DataGrid Grid.Row="1" x:Name="MovementsGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                          materialDesign:DataGridAssist.CellPadding="13 8 8 8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="130"/>
+                        <DataGridTextColumn Header="Товар" Binding="{Binding Product.Name}" Width="*"/>
+                        <DataGridTemplateColumn Header="Тип" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Type, Converter={StaticResource MovementTypeConverter}}" FontWeight="Bold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Income">
+                                                        <Setter Property="Foreground" Value="Green"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Expense">
+                                                        <Setter Property="Foreground" Value="OrangeRed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Adjustment">
+                                                        <Setter Property="Foreground" Value="DodgerBlue"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="80"/>
+                        <DataGridTextColumn Header="До" Binding="{Binding BalanceBefore}" Width="60"/>
+                        <DataGridTextColumn Header="После" Binding="{Binding BalanceAfter}" Width="60"/>
+                        <DataGridTextColumn Header="Причина" Binding="{Binding Reason}" Width="150"/>
+                        <DataGridTextColumn Header="Пользователь" Binding="{Binding Username}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </materialDesign:Card>
+    </Grid>
+</Window>

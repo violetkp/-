@@ -1,0 +1,44 @@
+<Window x:Class="InventoryManagementSystem.Views.UsersWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:core="clr-namespace:InventoryManagementSystem.Core"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        Title="Управление пользователями" Height="500" Width="700" WindowStartupLocation="CenterOwner">
+    
+    <Window.Resources>
+        <core:RoleToRussianConverter x:Key="RoleConverter"/>
+    </Window.Resources>
+    
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="👥 Пользователи системы" Style="{StaticResource MaterialDesignHeadline5TextBlock}" Margin="0,0,0,16"/>
+
+        <DataGrid Grid.Row="1" x:Name="UsersGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionChanged="UsersGrid_SelectionChanged"
+                  materialDesign:DataGridAssist.CellPadding="13 8 8 8">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="100"/>
+                <DataGridTextColumn Header="Имя" Binding="{Binding FullName}" Width="*"/>
+                <DataGridTextColumn Header="Роль" Binding="{Binding Role, Converter={StaticResource RoleConverter}}" Width="120"/>
+                <DataGridCheckBoxColumn Header="Активен" Binding="{Binding IsActive}" Width="80"/>
+                <DataGridTextColumn Header="Создан" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="+ ДОБАВИТЬ" Style="{StaticResource MaterialDesignRaisedButton}" Click="Add_Click" Margin="0,0,8,0"/>
+            <Button x:Name="EditButton" Content="РЕДАКТИРОВАТЬ" Style="{StaticResource MaterialDesignOutlinedButton}" Click="Edit_Click" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="PasswordButton" Content="🔑 ПАРОЛЬ" Style="{StaticResource MaterialDesignOutlinedButton}" Click="Password_Click" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="DeleteButton" Content="УДАЛИТЬ" Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="Red" Click="Delete_Click" IsEnabled="False"/>
+        </StackPanel>
+    </Grid>
+</Window>

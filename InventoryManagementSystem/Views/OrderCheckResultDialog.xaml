@@ -1,0 +1,64 @@
+<Window x:Class="InventoryManagementSystem.Views.OrderCheckResultDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        Title="Результат проверки заказов" Height="420" Width="500" 
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" SizeToContent="Height">
+    
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <materialDesign:PackIcon Kind="CheckCircle" Width="32" Height="32" Foreground="Green" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <TextBlock Text="Проверка завершена" Style="{StaticResource MaterialDesignHeadline5TextBlock}" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1">
+            <!-- API Status -->
+            <materialDesign:Card Margin="0,0,0,12" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Статус API поставщика" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon x:Name="ApiStatusIcon" Kind="ServerOff" Width="24" Height="24" Foreground="OrangeRed" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ApiStatusText" Text="Недоступен" VerticalAlignment="Center" FontSize="14"/>
+                    </StackPanel>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <!-- Orders Stats -->
+            <materialDesign:Card Padding="16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                        <TextBlock Text="Ожидают отправки" HorizontalAlignment="Center" Opacity="0.7" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="PendingCountText" Text="0" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" Foreground="Orange"/>
+                        <TextBlock Text="заказов" HorizontalAlignment="Center" Opacity="0.7"/>
+                    </StackPanel>
+                    
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                        <TextBlock Text="Отправлено" HorizontalAlignment="Center" Opacity="0.7" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="SentCountText" Text="0" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" Foreground="Green"/>
+                        <TextBlock Text="заказов" HorizontalAlignment="Center" Opacity="0.7"/>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:Card>
+
+            <!-- Info text -->
+            <TextBlock x:Name="InfoText" Text="" TextWrapping="Wrap" Margin="0,12,0,0" Opacity="0.8" FontStyle="Italic"/>
+        </StackPanel>
+
+        <Button Grid.Row="2" Content="ЗАКРЫТЬ" Style="{StaticResource MaterialDesignRaisedButton}" 
+                HorizontalAlignment="Right" Click="Close_Click" Margin="0,16,0,0"/>
+    </Grid>
+</Window>

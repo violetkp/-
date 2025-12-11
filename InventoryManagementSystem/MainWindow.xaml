@@ -1,0 +1,244 @@
+<Window x:Class="InventoryManagementSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:InventoryManagementSystem"
+        xmlns:core="clr-namespace:InventoryManagementSystem.Core"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        mc:Ignorable="d"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="13"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        Title="SKLADUSHKI — Панель управления" Height="700" Width="1100">
+    
+    <Window.Resources>
+        <core:InvertBooleanConverter x:Key="InvertBooleanConverter"/>
+        <core:RoleToRussianConverter x:Key="RoleToRussianConverter"/>
+        <core:OrderStatusToRussianConverter x:Key="OrderStatusToRussianConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <materialDesign:ColorZone Mode="PrimaryMid" Padding="16" materialDesign:ShadowAssist.ShadowDepth="Depth3">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="Панель управления" Margin="0,0,16,0"/>
+                    <TextBlock VerticalAlignment="Center" Opacity="0.8">
+                        <Run Text="👤 "/><Run Text="{Binding CurrentUserName, Mode=OneWay}"/>
+                        <Run Text=" ("/>
+                        <Run Text="{Binding CurrentUserRole, Mode=OneWay, Converter={StaticResource RoleToRussianConverter}}"/>
+                        <Run Text=")"/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Command="{Binding OpenMovementsCommand}" 
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,4,0" ToolTip="Приход/Расход">
+                        📦
+                    </Button>
+                    <Button Command="{Binding OpenReportsCommand}" 
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,4,0" ToolTip="Отчёты">
+                        📊
+                    </Button>
+                    <Button Command="{Binding OpenUsersCommand}" 
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,4,0" ToolTip="Пользователи">
+                        👥
+                    </Button>
+                    <Button Command="{Binding OpenAuditLogCommand}" 
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,4,0" ToolTip="История действий">
+                        📜
+                    </Button>
+                    <Button Command="{Binding OpenSettingsCommand}" 
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,4,0" ToolTip="Настройки">
+                        ⚙
+                    </Button>
+                    <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBooleanConverter}}"
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,4,0" ToolTip="Обновить">
+                        🔄
+                    </Button>
+                    <Button Command="{Binding CheckStockCommand}" 
+                            Style="{StaticResource MaterialDesignRaisedAccentButton}" Margin="0,0,8,0" ToolTip="Создать заказы на товары с низким остатком">
+                        ЗАКАЗ
+                    </Button>
+                    <Button Command="{Binding LogoutCommand}" 
+                            Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" ToolTip="Выход" Margin="0,0,8,0">
+                        🚪
+                    </Button>
+                    <ToggleButton x:Name="ThemeToggle" Style="{StaticResource MaterialDesignFlatPrimaryToggleButton}" 
+                                  ToolTip="Темная/Светлая тема" Click="ThemeToggle_Click" Foreground="White">
+                        🌙
+                    </ToggleButton>
+                </StackPanel>
+            </DockPanel>
+        </materialDesign:ColorZone>
+
+        <!-- Content -->
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/> <!-- Table Area -->
+                <ColumnDefinition Width="1*"/> <!-- Stats Area -->
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Tables -->
+            <Grid Grid.Column="0" Margin="0,0,16,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Products Card -->
+                <materialDesign:Card Margin="0,0,0,16" materialDesign:ShadowAssist.ShadowDepth="Depth1" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="8">
+                            <TextBlock Text="Товары на складе" Style="{StaticResource MaterialDesignHeadline6TextBlock}" VerticalAlignment="Center"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                                         materialDesign:HintAssist.Hint="🔍 Поиск..." Width="150" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <Button Command="{Binding AddProductCommand}" Style="{StaticResource MaterialDesignFlatButton}" Content="+" ToolTip="Добавить товар"/>
+                                <Button Command="{Binding EditProductCommand}" Style="{StaticResource MaterialDesignFlatButton}" Content="✏" ToolTip="Редактировать"/>
+                                <Button Command="{Binding DeleteProductCommand}" Style="{StaticResource MaterialDesignFlatButton}" Content="🗑" ToolTip="Удалить" Foreground="Red"/>
+                                <Button Command="{Binding ImportProductsCommand}" Style="{StaticResource MaterialDesignFlatButton}" Content="📥" ToolTip="Импорт из Excel"/>
+                                <Button Command="{Binding ExportProductsCommand}" Style="{StaticResource MaterialDesignFlatButton}" Content="📤" ToolTip="Экспорт в Excel"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" AutoGenerateColumns="False" IsReadOnly="True" 
+                                  materialDesign:DataGridAssist.CellPadding="13 8 8 8" materialDesign:DataGridAssist.ColumnHeaderPadding="8" CanUserSortColumns="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="SKU" Binding="{Binding SKU}" FontWeight="Bold"/>
+                                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:N0} ₽}"/>
+                                <DataGridTextColumn Header="Остаток" Binding="{Binding StockQuantity}"/>
+                                <DataGridTextColumn Header="Мин." Binding="{Binding LowStockThreshold}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </materialDesign:Card>
+
+                <!-- Orders Card -->
+                <materialDesign:Card Grid.Row="1" materialDesign:ShadowAssist.ShadowDepth="Depth1" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="8">
+                            <TextBlock Text="История заказов" Style="{StaticResource MaterialDesignHeadline6TextBlock}" VerticalAlignment="Center"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Command="{Binding DeleteOrderCommand}" Style="{StaticResource MaterialDesignFlatButton}" 
+                                        Content="🗑" ToolTip="Удалить заказ" Foreground="Red"/>
+                                <Button Command="{Binding ExportOrdersCommand}" 
+                                        Style="{StaticResource MaterialDesignFlatButton}" Content="📊 EXCEL" ToolTip="Экспорт в Excel"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}" 
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  materialDesign:DataGridAssist.CellPadding="13 8 8 8" materialDesign:DataGridAssist.ColumnHeaderPadding="8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}"/>
+                                <DataGridTextColumn Header="Товар" Binding="{Binding Product.Name}" Width="*"/>
+                                <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding Status, Converter={StaticResource OrderStatusToRussianConverter}}"/>
+                                <DataGridTextColumn Header="Дата" Binding="{Binding OrderDate, StringFormat={}{0:dd.MM HH:mm}}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </materialDesign:Card>
+            </Grid>
+
+            <!-- Right Column: Stats & KPI -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- KPI Cards -->
+                <StackPanel Grid.Row="0">
+                    <materialDesign:Card Margin="0,0,0,8" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="💰 Стоимость склада" Opacity="0.7"/>
+                            <TextBlock FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PrimaryHueMidBrush}">
+                                <Run Text="{Binding TotalStockValue, StringFormat={}{0:N0}}"/> ₽
+                            </TextBlock>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Margin="0,0,0,8" Padding="16" Cursor="Hand" 
+                                         MouseLeftButtonUp="PendingOrders_Click" ToolTip="Нажмите для просмотра">
+                        <StackPanel>
+                            <TextBlock Text="📋 Заказано товаров" Opacity="0.7"/>
+                            <TextBlock Text="{Binding PendingOrders}" FontSize="24" FontWeight="Bold" Foreground="Orange"/>
+                            <TextBlock Text="(ожидают отправки)" FontSize="10" Opacity="0.5"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Margin="0,0,0,8" Padding="16" Cursor="Hand"
+                                         MouseLeftButtonUp="TodayOrders_Click" ToolTip="Нажмите для просмотра">
+                        <StackPanel>
+                            <TextBlock Text="📦 Заказов сегодня" Opacity="0.7"/>
+                            <TextBlock Text="{Binding TodayOrdersCount}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource SecondaryHueMidBrush}"/>
+                            <TextBlock Text="(создано за сегодня)" FontSize="10" Opacity="0.5"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </StackPanel>
+
+                <!-- Chart -->
+                <materialDesign:Card Grid.Row="1" materialDesign:ShadowAssist.ShadowDepth="Depth1" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Топ-5 товаров на складе" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Margin="0,0,0,8"/>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding StockBarSeries}" MinHeight="200">
+                            <lvc:CartesianChart.AxisX>
+                                <lvc:Axis MinValue="0" LabelFormatter="{Binding IntFormatter}"/>
+                            </lvc:CartesianChart.AxisX>
+                            <lvc:CartesianChart.AxisY>
+                                <lvc:Axis Labels="{Binding StockLabels}"/>
+                            </lvc:CartesianChart.AxisY>
+                            <lvc:CartesianChart.DataTooltip>
+                                <lvc:DefaultTooltip SelectionMode="OnlySender" Background="#E0303030" Foreground="White"/>
+                            </lvc:CartesianChart.DataTooltip>
+                        </lvc:CartesianChart>
+                    </Grid>
+                </materialDesign:Card>
+            </Grid>
+        </Grid>
+
+        <!-- Loading Overlay -->
+        <Grid Grid.RowSpan="3" Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" Background="#80FFFFFF" Panel.ZIndex="100">
+            <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" Value="0" IsIndeterminate="True" Width="50" Height="50"/>
+        </Grid>
+
+        <!-- Status Bar -->
+        <materialDesign:ColorZone Grid.Row="2" Mode="PrimaryDark" Padding="8,4">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Run Text="Товаров: "/><Run Text="{Binding TotalProducts}" FontWeight="Bold"/>
+                    <Run Text=" | "/>
+                    <Run Text="Заказов в ожидании: "/><Run Text="{Binding PendingOrders}" FontWeight="Bold"/>
+                    <Run Text=" | "/>
+                    <Run Text="Последняя проверка: "/><Run Text="{Binding LastCheckTime}" FontWeight="Bold"/>
+                </TextBlock>
+                <TextBlock DockPanel.Dock="Right" Text="SKLADUSHKI v1.0" Opacity="0.7" HorizontalAlignment="Right"/>
+            </DockPanel>
+        </materialDesign:ColorZone>
+    </Grid>
+</Window>
